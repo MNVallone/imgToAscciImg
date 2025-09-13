@@ -1,21 +1,37 @@
-from PIL import Image, ImageDraw, ImageFont
+from tkinter import Tk, Canvas
+from tkinter.filedialog import *
+from PIL import Image, ImageDraw, ImageFont, ImageTk
 import time
 
 current_timestamp = time.time()
 
 # Brillo (Luminancia) = 0.299 * R + 0.587 * G + 0.114 * B
 
-escalaDeBrillo = "@#$%&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/\\|()1{}[]?-_+~<>i!lI;:,^`'."
+escalaDeBrillo = "@#$%&WM#*oahkbdpqwmZO0QHCJUYXzcvunxrjft/\\|()1{}[]?-_+~<>i!lI;:,^`'. "
 
-im = Image.open("images.jpg")
+nombreImagen = askopenfilename()
+im = Image.open(nombreImagen)
 
-scale = 0.4  # porcentaje del tamaño original (20%)
+fuente = ImageFont.truetype("C:/Windows/Fonts/CascadiaCode.ttf", size=16)  # en Windows
+
+
+char_w, char_h = fuente.getbbox("A")[2:4] # altura del caracter A
+
+correccion = char_w / char_h # La correccion se hace porque cada caracter no suele tener una box cuadrada
+
+print(correccion)
+
+scale = 0.3 
 new_w = int(im.width * scale)
-new_h = int(im.height * scale * 0.55)  # 0.55 corrige la proporción de fuente
+new_h = int(im.height * scale * correccion)
+
 im = im.resize((new_w, new_h))
 
 ancho = im.size[0]
 alto = im.size[1]
+
+img_w = char_w * ancho
+img_h = char_h * alto
 
 #print(im.getbands())
 print(im.size[0])
@@ -35,8 +51,8 @@ print("rango de valores " + str(rango_de_valores))
 
 #print(escalaDeBrillo[68])
 
-for i in range(alto):         # filas
-    for j in range(ancho):    # columnas
+for i in range(alto):        
+    for j in range(ancho):   
         pixel = im.getpixel((j, i))  # x=j, y=i
         brillo = 0.299 * pixel[0] + 0.587 * pixel[1] + 0.114 * pixel[2]
         cociente_entero = min(len(escalaDeBrillo) - 1, int(brillo // rango_de_valores))
@@ -46,21 +62,21 @@ for i in range(alto):         # filas
 # Convertir cada fila en string
 lineas = ["".join(fila) for fila in matriz_ascii]
 
-fuente = ImageFont.load_default()
-
-char_w, char_h = fuente.getbbox("A")[2:4] # altura del caracter A
-img_w = char_w * ancho
-img_h = char_h * alto
-
 # Crear lienzo 
-img_ascii = Image.new("RGB", (img_w, img_h), color="white")
+img_ascii = Image.new("RGB", (img_w, img_h), color="black")
 dib = ImageDraw.Draw(img_ascii)
 
 for i, linea in enumerate(lineas):
-    dib.text((0, i * char_h), linea, font=fuente, fill="black")
+    dib.text((0, i * char_h), linea, font=fuente, fill="white")
 
-img_ascii.transpose(method=Image.FLIP_LEFT_RIGHT)
+#img_ascii.save(f"{nombreImagen}-ascii-{current_timestamp}.png")
 
-img_ascii.save(f"ascii-{current_timestamp}.png")
-#print(matriz_zeros_lc)
+'''
+with open('ascci.txt', 'w') as archivo:
+    for i in range(alto):        
+        for j in range(ancho): 
+            # Añade un salto de línea (\n) después de cada elemento
+            archivo.write(matriz_ascii[i][j])
+        archivo.write("\n")
+'''
 #im.show()
